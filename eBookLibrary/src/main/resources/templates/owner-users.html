@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Manage Users - Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #4a4a4a;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(152, 251, 152, 0.3);
+            color: #2c5a2c;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .username {
+            color: #2c5a2c;
+            font-weight: 500;
+            background: rgba(255,255,255,0.5);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .logout-btn {
+            background: #4a4a4a;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background: #2c2c2c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #2c5a2c;
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        .users-table {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            backdrop-filter: blur(5px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            color: #2c5a2c;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .role-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .role-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .role-arrow {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            width: 24px;
+            height: 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .role-arrow:hover {
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+            border-color: #98FB98;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .role-owner {
+            background: #ffd700;
+            color: #2c2c2c;
+        }
+
+        .role-editor {
+            background: #98fb98;
+            color: #2c2c2c;
+        }
+
+        .role-trusted {
+            background: #87ceeb;
+            color: #2c2c2c;
+        }
+
+        .role-viewer {
+            background: #e0e0e0;
+            color: #4a4a4a;
+        }
+
+        .approved-true {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .approved-false {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .approve-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-size: 13px;
+            background: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .row-number {
+            color: #666;
+            font-weight: 500;
+            width: 50px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 32px;
+            color: #2c5a2c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            th, td {
+                padding: 8px;
+                font-size: 13px;
+            }
+
+            .role-badge {
+                min-width: 60px;
+                font-size: 11px;
+            }
+
+            .delete-btn {
+                padding: 4px 12px;
+                font-size: 12px;
+            }
+
+            .row-number {
+                width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="nav-menu">
+        <a href="/" class="nav-link">Library</a>
+        <a href="/?filter=favorites" class="nav-link">My Books</a>
+        <a href="/profile" class="nav-link">Profile</a>
+        <a href="/owner/users" class="nav-link">Manage Users</a>
+    </div>
+    <div class="user-info">
+        <span class="username" th:text="'Welcome, ' + ${#authentication.name}"></span>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <h1>User Management</h1>
+
+    <div class="users-table">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Current Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user, userStat : ${users}">
+                <td class="row-number" th:text="${userStat.count}"></td>
+                <td th:text="${user.username}"></td>
+                <td>
+                    <div class="role-cell">
+                            <span class="role-badge"
+                                  th:classappend="'role-' + ${#strings.toLowerCase(user.role)}"
+                                  th:text="${user.role}"></span>
+                        <div class="role-controls">
+                            <button class="role-arrow up-arrow"
+                                    th:data-user-id="${user.id}"
+                                    th:data-current-role="${user.role}"
+                                    title="Increase role">▲</button>
+                            <button class="role-arrow down-arrow"
+                                    th:data-user-id="${user.id}"
+                                    th:data-current-role="${user.role}"
+                                    title="Decrease role">▼</button>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <select class="approve-select" th:data-user-id="${user.id}" th:data-current-approved="${user.approved}">
+                        <option value="true" th:selected="${user.approved}">Approved</option>
+                        <option value="false" th:selected="${!user.approved}">Blocked</option>
+                    </select>
+                </td>
+                <td>
+                    <form method="post" action="/owner/delete-user" style="display: inline;"
+                          onsubmit="return confirm('Delete user ' + '${user.username}' + '? This cannot be undone.');">
+                        <input type="hidden" name="userId" th:value="${user.id}">
+                        <button type="submit" class="delete-btn">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/" class="back-link">Back to Library</a>
+</div>
+
+<script>
+    var roles = ['VIEWER', 'TRUSTED', 'EDITOR', 'OWNER'];
+
+    function changeRole(userId, currentRole, direction) {
+        var currentIndex = roles.indexOf(currentRole);
+        var newIndex;
+
+        if (direction === 'up') {
+            newIndex = Math.min(currentIndex + 1, roles.length - 1);
+        } else {
+            newIndex = Math.max(currentIndex - 1, 0);
+        }
+
+        if (newIndex !== currentIndex) {
+            var newRole = roles[newIndex];
+
+            // Update the role badge display
+            var row = document.querySelector('button[data-user-id="' + userId + '"]').closest('tr');
+            var roleBadge = row.querySelector('.role-badge');
+            roleBadge.className = 'role-badge role-' + newRole.toLowerCase();
+            roleBadge.textContent = newRole;
+
+            // Update data attributes on arrows
+            var arrows = row.querySelectorAll('.role-arrow');
+            arrows.forEach(function(arrow) {
+                arrow.setAttribute('data-current-role', newRole);
+            });
+
+            // Also update the approve status via AJAX
+            var approveSelect = row.querySelector('.approve-select');
+            var approved = approveSelect.value === 'true';
+
+            fetch('/owner/update-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'userId=' + userId + '&role=' + newRole + '&approved=' + approved
+            }).then(function() {
+                // Reload the page to refresh sorting
+                window.location.reload();
+            });
+        }
+    }
+
+    document.querySelectorAll('.up-arrow').forEach(function(button) {
+        button.addEventListener('click', function() {
+            var userId = this.getAttribute('data-user-id');
+            var currentRole = this.getAttribute('data-current-role');
+            changeRole(userId, currentRole, 'up');
+        });
+    });
+
+    document.querySelectorAll('.down-arrow').forEach(function(button) {
+        button.addEventListener('click', function() {
+            var userId = this.getAttribute('data-user-id');
+            var currentRole = this.getAttribute('data-current-role');
+            changeRole(userId, currentRole, 'down');
+        });
+    });
+
+    document.querySelectorAll('.approve-select').forEach(function(select) {
+        select.addEventListener('change', function() {
+            var userId = this.getAttribute('data-user-id');
+            var approved = this.value === 'true';
+
+            // Get current role from the row
+            var row = this.closest('tr');
+            var roleBadge = row.querySelector('.role-badge');
+            var currentRole = roleBadge.textContent;
+
+            fetch('/owner/update-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'userId=' + userId + '&role=' + currentRole + '&approved=' + approved
+            }).then(function() {
+                window.location.reload();
+            });
+        });
+    });
+</script>
+</body>
+</html>

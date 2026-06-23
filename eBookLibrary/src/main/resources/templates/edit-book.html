@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Book</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+            min-height: 100vh;
+            color: #2c2c2c;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #4a4a4a;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(152, 251, 152, 0.3);
+            color: #2c5a2c;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .username {
+            color: #2c5a2c;
+            font-weight: 500;
+            background: rgba(255,255,255,0.5);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .role-badge {
+            background: rgba(152, 251, 152, 0.5);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #2c5a2c;
+        }
+
+        .logout-btn {
+            background: #4a4a4a;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background: #2c2c2c;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c5a2c;
+            margin-bottom: 32px;
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            color: #4a4a4a;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+            background: white;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #98FB98;
+            box-shadow: 0 0 5px rgba(152,251,152,0.3);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: auto;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 24px;
+            margin-top: 8px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .media-path-field {
+            margin-top: 16px;
+        }
+
+        /* Tag input styles */
+        .tag-input-container {
+            margin: 20px 0;
+        }
+
+        .tag-input-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-height: 50px;
+            background: white;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+            color: #2c5a2c;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 4px;
+            color: #2c5a2c;
+        }
+
+        .tag-remove:hover {
+            color: #dc3545;
+        }
+
+        .tag-input {
+            border: none;
+            flex: 1;
+            min-width: 120px;
+            padding: 6px;
+            outline: none;
+        }
+
+        .tag-suggestions {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag-suggestion {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tag-suggestion:hover {
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+            color: #2c5a2c;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #98FB98 0%, #FFB6C1 100%);
+            color: #2c5a2c;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .cancel-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: #2c5a2c;
+            text-decoration: none;
+            padding: 12px;
+        }
+
+        .cancel-link:hover {
+            text-decoration: underline;
+        }
+
+        hr {
+            margin: 24px 0;
+            border: none;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        small {
+            color: #999;
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="nav-menu">
+        <a href="/" class="nav-link">Library</a>
+        <a href="/?filter=favorites" class="nav-link">My Books</a>
+        <a href="/profile" class="nav-link">Profile</a>
+    </div>
+    <div class="user-info">
+        <span class="username" th:text="'Welcome, ' + ${username}"></span>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Edit Book</h1>
+    <form method="post" th:action="'/edit/' + ${book.id}" id="bookForm">
+        <label>Title</label>
+        <input type="text" name="title" th:value="${book.title}" required>
+
+        <label>Author</label>
+        <input type="text" name="author" th:value="${book.author}">
+
+        <label>Cover Image Path</label>
+        <input type="text" name="coverPath" th:value="${book.coverPath}" placeholder="/uploads/cover.png">
+        <small>Place cover image in src/main/resources/static/uploads/</small>
+
+        <label>Media Type</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" id="pdfRadio" name="mediaType" value="pdf" onclick="toggleMediaField()"> PDF Book
+            </label>
+            <label>
+                <input type="radio" id="audioRadio" name="mediaType" value="audio" onclick="toggleMediaField()"> Audiobook
+            </label>
+        </div>
+
+        <div id="pdfField" class="media-path-field">
+            <label>PDF Path</label>
+            <input type="text" id="pdfPath" name="pdfPath" th:value="${book.pdfPath}" placeholder="/uploads/book.pdf">
+        </div>
+
+        <div id="audioField" class="media-path-field" style="display: none;">
+            <label>Audio Path</label>
+            <input type="text" id="audioPath" name="audioPath" th:value="${book.audioPath}" placeholder="/uploads/audio.mp3">
+        </div>
+
+        <label>Why read this</label>
+        <textarea name="whyBlurb" rows="4" th:text="${book.whyBlurb}"></textarea>
+
+        <div class="tag-input-container">
+            <label>Tags</label>
+            <div class="tag-input-wrapper" id="tagWrapper">
+                <div id="tagList"></div>
+                <input type="text" id="tagInput" class="tag-input" placeholder="Type a tag and press Enter...">
+            </div>
+            <div id="tagSuggestions" class="tag-suggestions"></div>
+            <small>Press Enter to add a tag. Click existing tags to remove them.</small>
+        </div>
+
+        <input type="hidden" name="tags" id="tagsHidden" th:value="${currentTags}">
+
+        <hr>
+
+        <label class="checkbox-label">
+            <input type="checkbox" name="restricted" th:checked="${book.restricted}" value="true">
+            <span>Restricted Book</span>
+        </label>
+
+        <button type="submit">Save Changes</button>
+        <a href="/" class="cancel-link">Cancel</a>
+    </form>
+</div>
+
+<script>
+    function setMediaType() {
+        var pdfPath = document.getElementById('pdfPath').value;
+        var audioPath = document.getElementById('audioPath').value;
+        var pdfRadio = document.getElementById('pdfRadio');
+        var audioRadio = document.getElementById('audioRadio');
+
+        if (pdfPath && pdfPath.trim() !== '') {
+            pdfRadio.checked = true;
+            document.getElementById('pdfField').style.display = 'block';
+            document.getElementById('audioField').style.display = 'none';
+        } else if (audioPath && audioPath.trim() !== '') {
+            audioRadio.checked = true;
+            document.getElementById('pdfField').style.display = 'none';
+            document.getElementById('audioField').style.display = 'block';
+        }
+    }
+
+    function toggleMediaField() {
+        var mediaType = document.querySelector('input[name="mediaType"]:checked').value;
+        var pdfField = document.getElementById('pdfField');
+        var audioField = document.getElementById('audioField');
+
+        if (mediaType === 'pdf') {
+            pdfField.style.display = 'block';
+            audioField.style.display = 'none';
+        } else {
+            pdfField.style.display = 'none';
+            audioField.style.display = 'block';
+        }
+    }
+
+    let tags = [];
+    let allExistingTags = [];
+
+    // Load existing tags from server
+    fetch('/tags')
+        .then(response => response.json())
+        .then(data => {
+            allExistingTags = data;
+            updateSuggestions();
+        });
+
+    // Initialize tags from currentTags hidden input
+    function initTags() {
+        var currentTagsValue = document.getElementById('tagsHidden').value;
+        if (currentTagsValue && currentTagsValue.trim() !== '') {
+            tags = currentTagsValue.split(',');
+        }
+        updateTagList();
+    }
+
+    function updateTagList() {
+        const tagList = document.getElementById('tagList');
+        tagList.innerHTML = '';
+        tags.forEach((tag, index) => {
+            const tagElement = document.createElement('span');
+            tagElement.className = 'tag';
+            tagElement.innerHTML = tag + '<span class="tag-remove" data-index="' + index + '">×</span>';
+            tagList.appendChild(tagElement);
+        });
+
+        // Update hidden input
+        document.getElementById('tagsHidden').value = tags.join(',');
+
+        // Update suggestions
+        updateSuggestions();
+    }
+
+    function updateSuggestions() {
+        const input = document.getElementById('tagInput');
+        const inputValue = input.value.toLowerCase();
+        const suggestionsDiv = document.getElementById('tagSuggestions');
+
+        const availableTags = allExistingTags.filter(t =>
+            !tags.includes(t) &&
+            (!inputValue || t.toLowerCase().includes(inputValue))
+        );
+
+        if (availableTags.length > 0) {
+            suggestionsDiv.innerHTML = availableTags.slice(0, 8).map(tag =>
+                '<span class="tag-suggestion" data-tag="' + tag + '">' + tag + '</span>'
+            ).join('');
+
+            document.querySelectorAll('.tag-suggestion').forEach(el => {
+                el.addEventListener('click', () => {
+                    addTag(el.getAttribute('data-tag'));
+                });
+            });
+        } else {
+            suggestionsDiv.innerHTML = '';
+        }
+    }
+
+    function addTag(tag) {
+        tag = tag.trim().toLowerCase();
+        if (tag && !tags.includes(tag)) {
+            tags.push(tag);
+            updateTagList();
+            document.getElementById('tagInput').value = '';
+            updateSuggestions();
+        }
+    }
+
+    document.getElementById('tagInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addTag(this.value);
+            this.value = '';
+        }
+    });
+
+    document.getElementById('tagInput').addEventListener('input', function() {
+        updateSuggestions();
+    });
+
+    document.getElementById('tagWrapper').addEventListener('click', function(e) {
+        if (e.target.classList.contains('tag-remove')) {
+            const index = parseInt(e.target.getAttribute('data-index'));
+            tags.splice(index, 1);
+            updateTagList();
+        }
+    });
+
+    window.onload = function() {
+        setMediaType();
+        initTags();
+    };
+</script>
+</body>
+</html>
